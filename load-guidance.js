@@ -1,8 +1,21 @@
 (() => {
   const STORAGE_KEY = 'dayform-app-v2';
   const card = document.getElementById('workoutCard');
-  if (!card) return;
+  const topbar = document.querySelector('.topbar');
 
+  // Keep calendar access in the existing wellness site without altering app state or saved progress.
+  if (topbar && !document.getElementById('calendarLink')) {
+    const link = document.createElement('a');
+    link.id = 'calendarLink';
+    link.href = 'calendar.html';
+    link.textContent = '📅 Calendar';
+    link.setAttribute('aria-label', 'Open your planner calendar');
+    link.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #e6e9e1;border-radius:10px;background:#fff;color:#244c3b;text-decoration:none;font-size:12px;font-weight:750;margin-left:12px';
+    const topRight = topbar.querySelector('.top-right');
+    (topRight || topbar).prepend(link);
+  }
+
+  if (!card) return;
   const css = document.createElement('style');
   css.textContent = `.load-guidance{margin:12px 0;padding:13px 14px;border:1px solid #d7b96b;border-radius:12px;background:#fff8df}.load-guidance strong{display:block;font-size:12px;margin-bottom:5px;color:#7a4a13}.load-guidance p{font-size:11px;line-height:1.55;color:#6a5b3c;margin:0}.load-guidance p+p{margin-top:5px}`;
   document.head.appendChild(css);
