@@ -3,7 +3,12 @@
   const card = document.getElementById('workoutCard');
   const topbar = document.querySelector('.topbar');
 
-  // Keep calendar access in the existing wellness site without altering app state or saved progress.
+  function savedProfile() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')?.profile || null; }
+    catch (_) { return null; }
+  }
+
+  // Keep the planner link visible in the wellness header and preserve the calendar's return link.
   if (topbar && !document.getElementById('calendarLink')) {
     const link = document.createElement('a');
     link.id = 'calendarLink';
@@ -13,6 +18,25 @@
     link.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid #e6e9e1;border-radius:10px;background:#fff;color:#244c3b;text-decoration:none;font-size:12px;font-weight:750;margin-left:12px';
     const topRight = topbar.querySelector('.top-right');
     (topRight || topbar).prepend(link);
+  }
+
+  // The main app owns preference persistence and workout rendering. Make its existing edit
+  // control reachable whenever a saved profile exists, without changing or rewriting state.
+  const editButton = document.getElementById('editButton');
+  if (editButton && savedProfile()) editButton.classList.remove('hidden');
+
+  // Keep all of the existing weekly day buttons operable and clearly labelled for keyboard
+  // and assistive-technology users; their original app click handlers select/render the day.
+  const weekStrip = document.getElementById('weekStrip');
+  if (weekStrip) {
+    const labelDayButtons = () => {
+      weekStrip.querySelectorAll('button').forEach(button => {
+        button.disabled = false;
+        if (!button.getAttribute('aria-label')) button.setAttribute('aria-label', `View workout plan for ${button.textContent.trim()}`);
+      });
+    };
+    labelDayButtons();
+    new MutationObserver(labelDayButtons).observe(weekStrip, { childList: true, subtree: true });
   }
 
   if (!card) return;
@@ -26,12 +50,7 @@
     const progress = content.querySelector('.progress-track');
     if (!progress) return;
 
-    let equipment = 'none';
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      equipment = saved?.profile?.equipment || 'none';
-    } catch (_) { /* Keep bodyweight-safe guidance if preferences are unavailable. */ }
-
+    const equipment = savedProfile()?.equipment || 'none';
     let guidance = content.querySelector('.load-guidance');
     if (!guidance) {
       guidance = document.createElement('aside');
@@ -47,7 +66,7 @@
         ? 'Choose band tension that lets you complete the listed reps smoothly; step closer or use a lighter band if you cannot keep control.'
         : 'Begin with a light, manageable resistance and prioritize smooth, controlled repetitions.';
 
-    guidance.innerHTML = '';
+    guidance.replaceChildren();
     const title = document.createElement('strong');
     title.textContent = '⚠️ Weight lifting safety warning';
     const first = document.createElement('p');
@@ -57,7 +76,6 @@
     guidance.append(title, first, second);
   }
 
-  const observer = new MutationObserver(updateGuidance);
-  observer.observe(card, { childList: true, subtree: true });
+  new MutationObserver(updateGuidance).observe(card, { childList: true, subtree: true });
   updateGuidance();
 })();
