@@ -4,7 +4,7 @@
   if (!card) return;
 
   const css = document.createElement('style');
-  css.textContent = `.load-guidance{margin:12px 0;padding:13px 14px;border:1px solid #e6e9e1;border-radius:12px;background:#f6f8f2}.load-guidance strong{display:block;font-size:12px;margin-bottom:5px;color:#244c3b}.load-guidance p{font-size:11px;line-height:1.55;color:#66736a;margin:0}.load-guidance p+p{margin-top:5px}`;
+  css.textContent = `.load-guidance{margin:12px 0;padding:13px 14px;border:1px solid #d7b96b;border-radius:12px;background:#fff8df}.load-guidance strong{display:block;font-size:12px;margin-bottom:5px;color:#7a4a13}.load-guidance p{font-size:11px;line-height:1.55;color:#6a5b3c;margin:0}.load-guidance p+p{margin-top:5px}`;
   document.head.appendChild(css);
 
   function updateGuidance() {
@@ -23,7 +23,8 @@
     if (!guidance) {
       guidance = document.createElement('aside');
       guidance.className = 'load-guidance';
-      guidance.setAttribute('aria-label', 'Choosing a safe starting resistance');
+      guidance.setAttribute('role', 'note');
+      guidance.setAttribute('aria-label', 'Weight lifting safety warning');
       progress.insertAdjacentElement('afterend', guidance);
     }
 
@@ -35,11 +36,11 @@
 
     guidance.innerHTML = '';
     const title = document.createElement('strong');
-    title.textContent = 'Choosing your starting resistance';
+    title.textContent = '⚠️ Weight lifting safety warning';
     const first = document.createElement('p');
-    first.textContent = equipmentNote;
+    first.textContent = 'You should lift only a weight that you can control with good form. Start lighter than you think you need, stop 2–3 reps before failure, and increase gradually only when every repetition feels controlled and comfortable.';
     const second = document.createElement('p');
-    second.textContent = 'Height and body weight alone cannot determine a safe lifting weight. For weighted exercises, choose a load that leaves about 2–3 good reps in reserve at the end of each set. If form breaks down or you have fewer reps left, reduce the load; if all sets feel very easy, increase only by the smallest available step next time. Stop if you feel pain.';
+    second.textContent = 'If form breaks or you feel pain, reduce the weight or stop. ' + equipmentNote;
     guidance.append(title, first, second);
   }
 
